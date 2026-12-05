@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0](https://github.com/jostled-org/palette-core/compare/v0.15.0...v0.16.0) - 2026-12-05
+
+### Other
+
+- apply rustfmt 1.100 formatting
+- *(deps)* [**breaking**] update egui to 0.38
+- allow unwrap in tests and fix test lint findings
+
 ## [0.15.0](https://github.com/jostled-org/palette-core/compare/v0.14.0...v0.15.0) - 2026-10-23
 
 ### Other
