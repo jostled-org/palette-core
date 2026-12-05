@@ -163,80 +163,80 @@ fn style_merge_prefers_self() {
 
 #[test]
 fn style_fallback_resolves_from_parent() {
-    let italic = Some(StyleModifiers {
+    let italic = StyleModifiers {
         italic: true,
         ..StyleModifiers::default()
-    });
+    };
 
     let styles = SyntaxStyles {
-        keywords: italic,
+        keywords: Some(italic),
         ..SyntaxStyles::default()
     };
 
     let resolved = ResolvedSyntaxStyles::from_group_with_fallback(&styles);
-    assert_eq!(resolved.keywords_control, italic.unwrap());
-    assert_eq!(resolved.keywords_import, italic.unwrap());
-    assert_eq!(resolved.keywords_operator, italic.unwrap());
+    assert_eq!(resolved.keywords_control, italic);
+    assert_eq!(resolved.keywords_import, italic);
+    assert_eq!(resolved.keywords_operator, italic);
 }
 
 #[test]
 fn style_fallback_explicit_overrides_parent() {
-    let italic = Some(StyleModifiers {
+    let italic = StyleModifiers {
         italic: true,
         ..StyleModifiers::default()
-    });
-    let bold = Some(StyleModifiers {
+    };
+    let bold = StyleModifiers {
         bold: true,
         ..StyleModifiers::default()
-    });
+    };
 
     let styles = SyntaxStyles {
-        keywords: italic,
-        keywords_control: bold,
+        keywords: Some(italic),
+        keywords_control: Some(bold),
         ..SyntaxStyles::default()
     };
 
     let resolved = ResolvedSyntaxStyles::from_group_with_fallback(&styles);
-    assert_eq!(resolved.keywords_control, bold.unwrap());
-    assert_eq!(resolved.keywords_import, italic.unwrap());
+    assert_eq!(resolved.keywords_control, bold);
+    assert_eq!(resolved.keywords_import, italic);
 }
 
 #[test]
 fn style_fallback_all_sub_tokens() {
-    let italic = Some(StyleModifiers {
+    let italic = StyleModifiers {
         italic: true,
         ..StyleModifiers::default()
-    });
+    };
 
     let styles = SyntaxStyles {
-        keywords: italic,
-        functions: italic,
-        types: italic,
-        variables: italic,
-        punctuation: italic,
-        comments: italic,
-        constants: italic,
-        attributes: italic,
+        keywords: Some(italic),
+        functions: Some(italic),
+        types: Some(italic),
+        variables: Some(italic),
+        punctuation: Some(italic),
+        comments: Some(italic),
+        constants: Some(italic),
+        attributes: Some(italic),
         ..SyntaxStyles::default()
     };
 
     let resolved = ResolvedSyntaxStyles::from_group_with_fallback(&styles);
 
     // keywords children
-    assert_eq!(resolved.keywords_control, italic.unwrap());
-    assert_eq!(resolved.keywords_import, italic.unwrap());
-    assert_eq!(resolved.keywords_operator, italic.unwrap());
+    assert_eq!(resolved.keywords_control, italic);
+    assert_eq!(resolved.keywords_import, italic);
+    assert_eq!(resolved.keywords_operator, italic);
     // functions children
-    assert_eq!(resolved.functions_builtin, italic.unwrap());
-    assert_eq!(resolved.functions_method, italic.unwrap());
-    assert_eq!(resolved.functions_macro, italic.unwrap());
+    assert_eq!(resolved.functions_builtin, italic);
+    assert_eq!(resolved.functions_method, italic);
+    assert_eq!(resolved.functions_macro, italic);
     // other fallbacks
-    assert_eq!(resolved.modules, italic.unwrap());
-    assert_eq!(resolved.labels, italic.unwrap());
-    assert_eq!(resolved.punctuation_special, italic.unwrap());
-    assert_eq!(resolved.comments_doc, italic.unwrap());
-    assert_eq!(resolved.constants_char, italic.unwrap());
-    assert_eq!(resolved.attributes_builtin, italic.unwrap());
+    assert_eq!(resolved.modules, italic);
+    assert_eq!(resolved.labels, italic);
+    assert_eq!(resolved.punctuation_special, italic);
+    assert_eq!(resolved.comments_doc, italic);
+    assert_eq!(resolved.constants_char, italic);
+    assert_eq!(resolved.attributes_builtin, italic);
 }
 
 #[test]
@@ -312,18 +312,20 @@ fn all_presets_parse_styles_without_error() {
 
 #[test]
 fn style_css_output_includes_modifiers() {
-    let mut palette = palette_core::Palette::default();
-    palette.syntax_style = SyntaxStyles {
-        keywords: Some(StyleModifiers {
-            italic: true,
-            ..StyleModifiers::default()
-        }),
-        comments_doc: Some(StyleModifiers {
-            bold: true,
-            italic: true,
-            ..StyleModifiers::default()
-        }),
-        ..SyntaxStyles::default()
+    let palette = palette_core::Palette {
+        syntax_style: SyntaxStyles {
+            keywords: Some(StyleModifiers {
+                italic: true,
+                ..StyleModifiers::default()
+            }),
+            comments_doc: Some(StyleModifiers {
+                bold: true,
+                italic: true,
+                ..StyleModifiers::default()
+            }),
+            ..SyntaxStyles::default()
+        },
+        ..palette_core::Palette::default()
     };
 
     let css = palette.to_css();

@@ -10,6 +10,7 @@ use palette_core::contrast::{
 use palette_core::manifest::PaletteManifest;
 use palette_core::palette::Palette;
 
+#[cfg(test)]
 fn color(hex: &str) -> Color {
     Color::from_hex(hex).unwrap()
 }
@@ -117,6 +118,7 @@ fn ratio_7_passes_all() {
 
 // --- Palette validation ---
 
+#[cfg(test)]
 fn validate_preset_aa(preset_id: &str) -> Box<[palette_core::contrast::ContrastViolation]> {
     let palette = palette_core::registry::load_preset(preset_id).unwrap();
     validate_palette(&palette, ContrastLevel::AaNormal)

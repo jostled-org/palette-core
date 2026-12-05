@@ -136,6 +136,7 @@ inherits = "no_such_preset"
 background = "#000000"
 "##;
 
+#[cfg(test)]
 fn write_temp_file(dir: &tempfile::TempDir, name: &str, content: &str) -> std::path::PathBuf {
     let path = dir.path().join(name);
     let mut f = std::fs::File::create(&path).unwrap();

@@ -4,6 +4,7 @@ use palette_core::gradient::{ColorSpace, Gradient, GradientStop};
 use palette_core::manifest::PaletteManifest;
 use palette_core::palette::Palette;
 
+#[cfg(test)]
 fn color(hex: &str) -> Color {
     Color::from_hex(hex).unwrap()
 }

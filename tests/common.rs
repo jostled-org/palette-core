@@ -3,6 +3,7 @@
 use palette_core::manifest::{ManifestSection, PaletteManifest};
 use std::collections::HashMap;
 
+#[cfg(test)]
 pub fn load_preset(name: &str) -> PaletteManifest {
     let path = format!("presets/{name}.toml");
     let content = std::fs::read_to_string(&path).unwrap();

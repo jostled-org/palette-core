@@ -8,6 +8,7 @@ use palette_core::palette::Palette;
 
 mod common;
 
+#[cfg(test)]
 fn tokyonight_visuals() -> ::egui::Visuals {
     let manifest = common::load_preset("tokyonight");
     let palette = Palette::from_manifest(&manifest).unwrap();

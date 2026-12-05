@@ -9,6 +9,7 @@ use syntect::highlighting::FontStyle;
 
 mod common;
 
+#[cfg(test)]
 fn resolve_preset(
     name: &str,
 ) -> (
@@ -26,6 +27,7 @@ fn resolve_preset(
 ///
 /// Parses the selector string the same way the implementation does, then
 /// compares parsed `ScopeSelectors` for equality.
+#[cfg(test)]
 fn find_scope_item<'a>(
     scopes: &'a [syntect::highlighting::ThemeItem],
     selector: &str,

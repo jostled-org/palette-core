@@ -15,6 +15,7 @@ fn empty() -> ManifestSection {
     HashMap::new()
 }
 
+#[cfg(test)]
 fn make_manifest(
     name: &str,
     preset_id: &str,

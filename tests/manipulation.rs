@@ -3,6 +3,7 @@ use palette_core::manipulation::{
     blend, lerp_oklab, lerp_oklch, oklab_to_srgb, oklch_to_oklab, srgb_to_oklab, srgb_to_oklch,
 };
 
+#[cfg(test)]
 fn color(hex: &str) -> Color {
     Color::from_hex(hex).unwrap()
 }
