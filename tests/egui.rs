@@ -67,7 +67,7 @@ fn text_cursor_maps_editor_cursor() {
 fn code_bg_maps_background_dark() {
     let v = tokyonight_visuals();
     // background_dark = "#16161e" => (22, 22, 30)
-    assert_eq!(v.code_bg_color, Color32::from_rgb(22, 22, 30));
+    assert_eq!(v.code.bg_color, Color32::from_rgb(22, 22, 30));
 }
 
 #[test]

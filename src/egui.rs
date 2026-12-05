@@ -53,7 +53,7 @@ pub fn to_egui_visuals(palette: &Palette) -> ::egui::Visuals {
     apply_color!(&palette.base.background =>
         v.panel_fill, v.window_fill, v.faint_bg_color, v.extreme_bg_color);
     apply_color!(&palette.base.background_dark =>
-        v.extreme_bg_color, v.code_bg_color);
+        v.extreme_bg_color, v.code.bg_color);
 
     // Text colors
     apply_color!(&palette.base.foreground => Some v.override_text_color);
