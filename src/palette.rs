@@ -73,45 +73,46 @@ macro_rules! syntax_fields {
         $macro_name!(
             /// Syntax-highlighting token colors.
             SyntaxColors {
-            keywords,
-            keywords_fn,
-            keywords_control,
-            keywords_import,
-            keywords_operator,
-            functions,
-            functions_builtin,
-            functions_method,
-            functions_macro,
-            variables,
-            variables_builtin,
-            parameters,
-            properties,
-            types,
-            types_builtin,
-            constants,
-            constants_char,
-            numbers,
-            booleans,
-            strings,
-            strings_doc,
-            strings_escape,
-            strings_regex,
-            operators,
-            punctuation,
-            punctuation_bracket,
-            punctuation_special,
-            annotations,
-            attributes,
-            attributes_builtin,
-            constructor,
-            modules,
-            labels,
-            tag,
-            tag_delimiter,
-            tag_attribute,
-            comments,
-            comments_doc,
-        });
+                keywords,
+                keywords_fn,
+                keywords_control,
+                keywords_import,
+                keywords_operator,
+                functions,
+                functions_builtin,
+                functions_method,
+                functions_macro,
+                variables,
+                variables_builtin,
+                parameters,
+                properties,
+                types,
+                types_builtin,
+                constants,
+                constants_char,
+                numbers,
+                booleans,
+                strings,
+                strings_doc,
+                strings_escape,
+                strings_regex,
+                operators,
+                punctuation,
+                punctuation_bracket,
+                punctuation_special,
+                annotations,
+                attributes,
+                attributes_builtin,
+                constructor,
+                modules,
+                labels,
+                tag,
+                tag_delimiter,
+                tag_attribute,
+                comments,
+                comments_doc,
+            }
+        );
     };
 }
 pub(crate) use syntax_fields;
@@ -176,111 +177,118 @@ macro_rules! color_fields {
         $macro_name!(
             /// Core background, foreground, and border colors.
             BaseColors {
-            background,
-            background_dark,
-            background_highlight,
-            foreground,
-            foreground_dark,
-            border,
-            border_highlight,
-        });
+                background,
+                background_dark,
+                background_highlight,
+                foreground,
+                foreground_dark,
+                border,
+                border_highlight,
+            }
+        );
 
         $macro_name!(
             /// Status colors: success, warning, error, info, hint.
             SemanticColors {
-            success,
-            warning,
-            error,
-            info,
-            hint,
-        });
+                success,
+                warning,
+                error,
+                info,
+                hint,
+            }
+        );
 
         $macro_name!(
             /// Version-control diff highlighting: added, modified, removed.
             DiffColors {
-            added,
-            added_bg,
-            added_fg,
-            modified,
-            modified_bg,
-            modified_fg,
-            removed,
-            removed_bg,
-            removed_fg,
-            text_bg,
-            ignored,
-        });
+                added,
+                added_bg,
+                added_fg,
+                modified,
+                modified_bg,
+                modified_fg,
+                removed,
+                removed_bg,
+                removed_fg,
+                text_bg,
+                ignored,
+            }
+        );
 
         $macro_name!(
             /// UI surface colors: menus, sidebars, popups, overlays.
             SurfaceColors {
-            menu,
-            sidebar,
-            statusline,
-            float,
-            popup,
-            overlay,
-            highlight,
-            selection,
-            focus,
-            search,
-        });
+                menu,
+                sidebar,
+                statusline,
+                float,
+                popup,
+                overlay,
+                highlight,
+                selection,
+                focus,
+                search,
+            }
+        );
 
         $macro_name!(
             /// Text chrome: comments, gutter, line numbers, links.
             TypographyColors {
-            comment,
-            gutter,
-            line_number,
-            selection_text,
-            link,
-            title,
-        });
+                comment,
+                gutter,
+                line_number,
+                selection_text,
+                link,
+                title,
+            }
+        );
 
         $crate::palette::syntax_fields!($macro_name);
 
         $macro_name!(
             /// Editor chrome: cursor, selections, diagnostics, inlay hints.
             EditorColors {
-            cursor,
-            cursor_text,
-            match_paren,
-            selection_bg,
-            selection_fg,
-            inlay_hint_bg,
-            inlay_hint_fg,
-            search_bg,
-            search_fg,
-            diagnostic_error,
-            diagnostic_warn,
-            diagnostic_info,
-            diagnostic_hint,
-            diagnostic_underline_error,
-            diagnostic_underline_warn,
-            diagnostic_underline_info,
-            diagnostic_underline_hint,
-        });
+                cursor,
+                cursor_text,
+                match_paren,
+                selection_bg,
+                selection_fg,
+                inlay_hint_bg,
+                inlay_hint_fg,
+                search_bg,
+                search_fg,
+                diagnostic_error,
+                diagnostic_warn,
+                diagnostic_info,
+                diagnostic_hint,
+                diagnostic_underline_error,
+                diagnostic_underline_warn,
+                diagnostic_underline_info,
+                diagnostic_underline_hint,
+            }
+        );
 
         $macro_name!(
             /// Standard 16-color ANSI terminal palette.
             AnsiColors {
-            black,
-            red,
-            green,
-            yellow,
-            blue,
-            magenta,
-            cyan,
-            white,
-            bright_black,
-            bright_red,
-            bright_green,
-            bright_yellow,
-            bright_blue,
-            bright_magenta,
-            bright_cyan,
-            bright_white,
-        });
+                black,
+                red,
+                green,
+                yellow,
+                blue,
+                magenta,
+                cyan,
+                white,
+                bright_black,
+                bright_red,
+                bright_green,
+                bright_yellow,
+                bright_blue,
+                bright_magenta,
+                bright_cyan,
+                bright_white,
+            }
+        );
     };
 }
 
