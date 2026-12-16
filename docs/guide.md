@@ -211,6 +211,37 @@ let palette = load_preset("github_dark").unwrap();
 ctx.set_visuals(to_egui_visuals(&palette));
 ```
 
+### FemtoVG
+
+Enable `femtovg` to create colors and paints without a window or GPU context.
+Use `to_color` for opaque RGB or `to_color_with_alpha` for straight RGBA.
+Alpha ranges from 0 (transparent) to 255 (opaque).
+
+```rust
+use palette_core::femtovg::{linear_gradient, radial_gradient, solid_paint};
+
+let resolved = palette.resolve();
+let background = solid_paint(&resolved.base.background);
+if let Some(brand) = resolved.gradient("brand") {
+    let banner = linear_gradient(brand, (0.0, 0.0), (320.0, 0.0));
+    let badge = radial_gradient(brand, (160.0, 80.0), 0.0, 32.0);
+}
+```
+
+Both paints use `gradient_stops` to sample `Gradient::at` at 256 positions
+from 0 to 1, spaced 1/255 apart. This matches FemtoVG 0.29.1's gradient
+texture. Original stops keep their colors and order, including unevenly
+spaced stops and hard transitions. Positions convert to `f32`. Where a stop
+and a sample coincide, the stop takes precedence.
+
+FemtoVG interpolates in sRGB between samples, so rendered colors approximate
+the OKLab or OKLCH curve. Very narrow transitions can blur at texture
+resolution. Reuse each paint until its gradient or geometry changes.
+
+Run the [headless example](../examples/femtovg.rs) with
+`cargo run --example femtovg --features femtovg`. It resolves a theme and
+submits all three fills to FemtoVG's `Void` renderer.
+
 ### syntect
 
 Requires the `syntect` feature.
@@ -635,11 +666,12 @@ Sections: `base`, `semantic`, `diff`, `surface`, `typography`, `syntax`, `editor
 |---------|------------|--------------|
 | `terminal` | `ratatui` | `Palette` → `ratatui::style::Color` maps |
 | `egui` | `egui` | `Palette` → `egui::Visuals` |
+| `femtovg` | `femtovg` | RGB and RGBA colors, solid paints, linear and radial gradients |
 | `snapshot` | `serde_json` | JSON serialization of `Palette` |
 | `syntect` | `syntect` | `Palette` → `syntect::highlighting::Theme` |
 | `platform` | — | Parse `[platform.terminal]` / `[platform.web]` overrides |
 | `wasm` | `wasm-bindgen`, `js-sys` | JavaScript bindings (includes `snapshot`) |
-| `full` | all except `wasm` | `terminal` + `egui` + `snapshot` + `syntect` + `platform` |
+| `full` | all except `wasm` | `terminal` + `egui` + `femtovg` + `snapshot` + `syntect` + `platform` |
 
 Core functionality — parsing, merge, CSS export, WCAG contrast, color manipulation — requires no optional dependencies.
 

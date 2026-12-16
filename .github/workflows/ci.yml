@@ -20,6 +20,7 @@ jobs:
               - "**/*.rs"
               - "Cargo.toml"
               - "Cargo.lock"
+              - "deny.toml"
               - ".github/workflows/**"
 
   check:
@@ -32,8 +33,14 @@ jobs:
         with:
           components: rustfmt, clippy
       - run: cargo fmt --check
-      - run: cargo clippy --all-features -- -D warnings
+      - run: cargo clippy --all-targets --all-features -- -D warnings
+      - name: Verify default builds exclude FemtoVG
+        run: |
+          dependencies=$(cargo tree --locked --edges normal,build --prefix none)
+          [[ "$dependencies" != *"femtovg v"* ]]
       - run: cargo test
+      - run: cargo test --no-default-features --features femtovg --test femtovg
+      - run: cargo run --example femtovg --features femtovg
       - run: cargo test --features full
       - run: RUSTDOCFLAGS="-D missing_docs" cargo doc --no-deps --features full
       - run: cargo install cargo-deny && cargo deny check

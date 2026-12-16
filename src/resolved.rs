@@ -1,6 +1,6 @@
 //! Resolved palette types with concrete [`Color`] fields.
 //!
-//! A [`ResolvedPalette`] mirrors [`Palette`](crate::Palette) but every color
+//! A [`ResolvedPalette`] mirrors [`Palette`] but every color
 //! slot is a bare [`Color`] instead of `Option<Color>`. Obtain one by calling
 //! [`Palette::resolve`] (fills gaps from [`Palette::default`]) or
 //! [`Palette::resolve_with`] (fills gaps from a custom fallback).

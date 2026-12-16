@@ -31,10 +31,11 @@
 //! | Target | Feature | Function |
 //! |--------|---------|----------|
 //! | CSS custom properties | — | [`Palette::to_css`](css) |
-//! | JSON snapshot | `snapshot` | [`Palette::to_json`](snapshot) |
-//! | ratatui `Color` | `terminal` | [`terminal::to_terminal_theme`] |
-//! | egui `Visuals` | `egui` | [`egui::to_egui_visuals`] |
-//! | syntect `Theme` | `syntect` | [`syntect::to_syntect_theme`] |
+//! | JSON snapshot | `snapshot` | `Palette::to_json` |
+//! | ratatui `Color` | `terminal` | `terminal::to_terminal_theme` |
+//! | egui `Visuals` | `egui` | `egui::to_egui_visuals` |
+//! | FemtoVG paints | `femtovg` | `femtovg::solid_paint`, `femtovg::linear_gradient`, `femtovg::radial_gradient` |
+//! | syntect `Theme` | `syntect` | `syntect::to_syntect_theme` |
 //! | WASM/JS bindings | `wasm` | `wasm` module |
 
 /// 8-bit RGB color type and hex parsing.
@@ -85,6 +86,9 @@ pub mod snapshot;
 
 #[cfg(feature = "egui")]
 pub mod egui;
+
+#[cfg(feature = "femtovg")]
+pub mod femtovg;
 
 /// syntect `Theme` generation from resolved palettes.
 #[cfg(feature = "syntect")]
