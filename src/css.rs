@@ -1,7 +1,6 @@
-use std::fmt::Write;
+use std::fmt::{self, Display, Write};
 
-use crate::color::Color;
-use crate::palette::Palette;
+use crate::{Color, Palette, ResolvedPalette, StyleModifiers};
 
 /// Map a section/field pair to its short CSS custom property name.
 ///
@@ -140,12 +139,7 @@ pub fn css_name(section: &str, field: &str) -> Option<&'static str> {
 }
 
 /// Write a single CSS custom property declaration.
-fn write_property(
-    out: &mut String,
-    prefix: Option<&str>,
-    slot: &str,
-    value: &impl std::fmt::Display,
-) {
+fn write_property(out: &mut String, prefix: Option<&str>, slot: impl Display, value: impl Display) {
     // String::write_fmt is infallible
     let _ = match prefix {
         Some(p) => writeln!(out, "  --{p}-{slot}: {value};"),
@@ -160,76 +154,107 @@ fn write_section<'a>(
     slots: impl Iterator<Item = (&'static str, &'a Color)>,
 ) {
     for (field, color) in slots {
-        let slot = match css_name(section, field) {
-            Some(name) => name,
-            None => field,
-        };
+        let slot = css_name(section, field).unwrap_or(field);
         write_property(out, prefix, slot, color);
     }
 }
 
-impl Palette {
-    /// Complete CSS block with `:root` selector and no prefix.
-    ///
-    /// For custom selectors or prefixed variables, use [`to_css_scoped`](Self::to_css_scoped).
-    /// For bare declarations without a selector, use [`to_css_custom_properties`].
-    pub fn to_css(&self) -> String {
-        self.to_css_scoped(":root", None)
-    }
-
-    /// Complete CSS block with a custom selector and optional prefix.
-    pub fn to_css_scoped(&self, selector: &str, prefix: Option<&str>) -> String {
-        let mut out = String::with_capacity(1024);
-        let _ = writeln!(out, "{selector} {{");
-        write_declarations(&mut out, self, prefix);
-        let _ = writeln!(out, "}}");
-        out
-    }
-}
-
-/// Bare CSS custom-property declarations without a selector block.
-pub fn to_css_custom_properties(palette: &Palette, prefix: Option<&str>) -> String {
-    let mut out = String::with_capacity(1024);
-    write_declarations(&mut out, palette, prefix);
-    out
-}
-
-/// Write all palette declarations into an existing buffer.
-fn write_declarations(out: &mut String, palette: &Palette, prefix: Option<&str>) {
-    write_section(out, prefix, "base", palette.base.populated_slots());
-    write_section(out, prefix, "semantic", palette.semantic.populated_slots());
-    write_section(out, prefix, "diff", palette.diff.populated_slots());
-    write_section(out, prefix, "surface", palette.surface.populated_slots());
-    write_section(
-        out,
-        prefix,
-        "typography",
-        palette.typography.populated_slots(),
-    );
-    write_section(out, prefix, "syntax", palette.syntax.populated_slots());
-    write_section(out, prefix, "editor", palette.editor.populated_slots());
-    write_section(out, prefix, "terminal", palette.terminal.populated_slots());
-    write_style_section(out, prefix, &palette.syntax_style);
-}
-
-fn write_style_section(
+fn write_style_section<'a>(
     out: &mut String,
     prefix: Option<&str>,
-    styles: &crate::style::SyntaxStyles,
+    styles: impl Iterator<Item = (&'static str, &'a StyleModifiers)>,
 ) {
-    for (field, style) in styles.populated_slots() {
-        if style.is_empty() {
-            continue;
-        }
-        let slot = match css_name("syntax", field) {
-            Some(name) => name,
-            None => field,
-        };
-        let css_value = style.to_css_value();
-        // Write the -style suffix directly, avoiding a format! allocation.
-        let _ = match prefix {
-            Some(p) => writeln!(out, "  --{p}-{slot}-style: {css_value};"),
-            None => writeln!(out, "  --{slot}-style: {css_value};"),
-        };
+    for (field, style) in styles.filter(|(_, style)| !style.is_empty()) {
+        let slot = css_name("syntax", field).unwrap_or(field);
+        write_property(out, prefix, format_args!("{slot}-style"), style);
     }
+}
+
+/// Escape arbitrary TOML keys inside an already-started CSS identifier.
+struct GradientName<'a>(&'a str);
+
+impl Display for GradientName<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("gradient-")?;
+        for ch in self.0.chars() {
+            match ch {
+                '-' | '_' | '0'..='9' | 'A'..='Z' | 'a'..='z' | '\u{80}'.. => f.write_char(ch)?,
+                '\0' => f.write_char('\u{FFFD}')?,
+                // Terminate each hex escape even when another hex digit follows.
+                _ => write!(f, "\\{:X} ", u32::from(ch))?,
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Palette {
+    fn write_gradients(&self, out: &mut String, prefix: Option<&str>) {
+        if !self.gradients.is_empty() {
+            self.resolve().write_gradients(out, prefix);
+        }
+    }
+}
+
+impl ResolvedPalette {
+    fn write_gradients(&self, out: &mut String, prefix: Option<&str>) {
+        for (name, gradient) in self.gradients() {
+            write_property(out, prefix, GradientName(name), gradient.to_css());
+        }
+    }
+}
+
+// Keep section order and property names identical for both slot iterators.
+macro_rules! impl_css_export {
+    ($ty:ident, $slots:ident, $description:literal) => {
+        impl $ty {
+            /// Complete CSS block with `:root` selector and no prefix.
+            ///
+            #[doc = $description]
+            pub fn to_css(&self) -> String {
+                self.to_css_scoped(":root", None)
+            }
+
+            /// Like [`to_css`](Self::to_css) with a custom selector and optional prefix.
+            /// The selector and prefix are inserted verbatim.
+            pub fn to_css_scoped(&self, selector: &str, prefix: Option<&str>) -> String {
+                let mut out = String::with_capacity(1024);
+                let _ = writeln!(out, "{selector} {{");
+                self.write_declarations(&mut out, prefix);
+                out.push_str("}\n");
+                out
+            }
+
+            fn write_declarations(&self, out: &mut String, prefix: Option<&str>) {
+                write_section(out, prefix, "base", self.base.$slots());
+                write_section(out, prefix, "semantic", self.semantic.$slots());
+                write_section(out, prefix, "diff", self.diff.$slots());
+                write_section(out, prefix, "surface", self.surface.$slots());
+                write_section(out, prefix, "typography", self.typography.$slots());
+                write_section(out, prefix, "syntax", self.syntax.$slots());
+                write_section(out, prefix, "editor", self.editor.$slots());
+                write_section(out, prefix, "terminal", self.terminal.$slots());
+                write_style_section(out, prefix, self.syntax_style.$slots());
+                self.write_gradients(out, prefix);
+            }
+        }
+    };
+}
+
+impl_css_export!(
+    Palette,
+    populated_slots,
+    "Exports populated colors and nonempty styles. Named gradient stops use [`Palette::resolve`] defaults."
+);
+impl_css_export!(
+    ResolvedPalette,
+    all_slots,
+    "Exports every color, including contrast adjustments, nonempty styles and stored named gradients."
+);
+
+/// Bare declarations from [`Palette::to_css_scoped`] without a selector block.
+pub fn to_css_custom_properties(palette: &Palette, prefix: Option<&str>) -> String {
+    let mut out = String::with_capacity(1024);
+    palette.write_declarations(&mut out, prefix);
+    out
 }

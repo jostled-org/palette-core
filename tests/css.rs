@@ -1,10 +1,113 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use palette_core::ContrastLevel;
 use palette_core::css::{css_name, to_css_custom_properties};
+use palette_core::manifest::PaletteManifest;
 use palette_core::palette::Palette;
 
 mod common;
+
+fn partial_theme() -> Palette {
+    let manifest = PaletteManifest::from_toml(
+        r##"
+[base]
+background = "#101820"
+foreground = "#303840"
+[semantic]
+info = "#4FB3D9"
+[syntax_style]
+keywords = "bold,italic"
+[gradient.sky]
+space = "oklch"
+stops = ["#101820", "semantic.info"]
+[gradient.dawn]
+stops = ["base.foreground", "surface.menu"]
+"##,
+    )
+    .unwrap();
+    Palette::from_manifest(&manifest).unwrap()
+}
+
+#[test]
+fn partial_css_resolves_gradient_stops_without_filling_color_or_style_slots() {
+    let palette = partial_theme();
+    let declarations = to_css_custom_properties(&palette, Some("app"));
+    assert_eq!(
+        declarations,
+        concat!(
+            "  --app-bg: #101820;\n",
+            "  --app-fg: #303840;\n",
+            "  --app-info: #4FB3D9;\n",
+            "  --app-syn-keyword-style: bold italic;\n",
+            "  --app-gradient-dawn: linear-gradient(in oklab, #303840, #1E1E32);\n",
+            "  --app-gradient-sky: linear-gradient(in oklch, #101820, #4FB3D9);\n",
+        )
+    );
+    assert_eq!(
+        palette.to_css_scoped(".pane", Some("app")),
+        format!(".pane {{\n{declarations}}}\n")
+    );
+}
+
+#[test]
+fn css_escapes_gradient_names_as_property_suffixes() {
+    let manifest = PaletteManifest::from_toml(
+        r##"
+[base]
+[gradient."night sky; x}\n\\a"]
+stops = ["#000000", "#FFFFFF"]
+"##,
+    )
+    .unwrap();
+    let palette = Palette::from_manifest(&manifest).unwrap();
+    let expected = r"  --gradient-night\20 sky\3B \20 x\7D \A \5C a: linear-gradient(in oklab, #000000, #FFFFFF);";
+    assert_eq!(palette.to_css(), format!(":root {{\n{expected}\n}}\n"));
+    assert!(
+        palette
+            .resolve()
+            .to_css()
+            .lines()
+            .any(|line| line == expected)
+    );
+}
+
+#[test]
+fn resolved_css_preserves_adjusted_colors_inherited_styles_and_stored_gradients() {
+    let resolved = partial_theme().resolve_with_contrast(ContrastLevel::AaNormal);
+    let css = resolved.to_css();
+    assert!(css.starts_with(":root {\n"));
+    assert!(css.ends_with("}\n"));
+    assert_eq!(css.matches(": #").count(), 110);
+    assert!(css.contains("  --fg: #8495A3;"));
+    assert!(css.contains("  --ui-menu: #1E1E32;"));
+    assert!(css.contains("  --syn-keyword-ctrl-style: bold italic;"));
+    assert!(!css.contains("-style: normal;"));
+    for (name, gradient) in resolved.gradients() {
+        assert!(css.contains(&format!("  --gradient-{name}: {};", gradient.to_css())));
+    }
+}
+
+#[test]
+fn resolved_scoped_css_uses_custom_fallback_and_prefix_for_every_property() {
+    let mut fallback = Palette::default();
+    fallback.surface.menu = fallback.base.background;
+    let resolved = partial_theme().resolve_with(&fallback);
+    let css = resolved.to_css_scoped(".pane", Some("app"));
+    assert!(css.starts_with(".pane {\n"));
+    assert!(css.contains(&format!("  --app-ui-menu: {};", resolved.surface.menu)));
+    assert!(css.contains(&format!(
+        "  --app-gradient-dawn: linear-gradient(in oklab, #303840, {});",
+        resolved.surface.menu
+    )));
+    assert_eq!(
+        css,
+        resolved
+            .to_css()
+            .replace(":root", ".pane")
+            .replace("  --", "  --app-")
+    );
+}
 
 #[test]
 fn to_css_wraps_in_root_selector() {

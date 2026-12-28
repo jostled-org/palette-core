@@ -1,6 +1,6 @@
 # CSS variables reference
 
-`palette.to_css()` exports CSS custom properties for all populated color and style slots. Use `to_css_scoped` for a custom selector or prefix to avoid collisions with other variable systems on the same page.
+Use `palette.to_css()` for partial overrides. It emits only populated colors and nonempty styles, plus named gradients. Use `palette.resolve().to_css()` for a complete theme with fallback colors and inherited styles. Both support `to_css_scoped`, which inserts the caller's selector and prefix verbatim.
 
 ```rust
 let css = palette.to_css();                              // --bg, --fg, --error
@@ -21,7 +21,22 @@ Use a prefix when another library also defines bare names like `--bg` or `--erro
 
 ## Variable names
 
-Optional prefix shown in brackets. All values are hex (`#RRGGBB`).
+Brackets mark the optional prefix. Color values use hex (`#RRGGBB`).
+
+### Named gradients
+
+Each `[gradient.sky]` definition produces a `--gradient-sky` property. With the prefix `app`, use it like this.
+
+```css
+:root {
+    --app-gradient-sky: linear-gradient(in oklch, #101820, #4FB3D9);
+}
+.banner { background-image: var(--app-gradient-sky); }
+```
+
+The exporter escapes punctuation and whitespace in names as CSS identifiers. For example, `night sky` becomes `--gradient-night\20 sky`.
+
+When a stop references an unset color, partial export uses the same fallback as `Palette::resolve()` for that stop. The unset color stays absent from the declarations. Resolved export uses the stored gradients, including any custom fallback supplied to `resolve_with()`. Contrast correction changes foreground properties and leaves previously resolved gradient stops intact.
 
 ### Core (no section prefix)
 

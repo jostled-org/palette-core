@@ -3,6 +3,22 @@ use std::fmt::Write;
 use palette_core::color::{Color, InvalidHex};
 
 #[test]
+fn rgb_bytes_round_trip_in_channel_order() {
+    let rgb = [0, 127, 255];
+    let color = Color::from(rgb);
+    assert_eq!(
+        color,
+        Color {
+            r: 0,
+            g: 127,
+            b: 255
+        }
+    );
+    let bytes: [u8; 3] = color.into();
+    assert_eq!(bytes, rgb);
+}
+
+#[test]
 fn from_hex_lowercase() {
     let color = Color::from_hex("#1a1b2a").unwrap();
     assert_eq!(

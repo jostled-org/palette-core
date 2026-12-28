@@ -30,7 +30,7 @@
 //!
 //! | Target | Feature | Function |
 //! |--------|---------|----------|
-//! | CSS custom properties | — | [`Palette::to_css`](css) |
+//! | CSS custom properties | — | [`Palette::to_css`], [`ResolvedPalette::to_css`] |
 //! | JSON snapshot | `snapshot` | `Palette::to_json` |
 //! | ratatui `Color` | `terminal` | `terminal::to_terminal_theme` |
 //! | egui `Visuals` | `egui` | `egui::to_egui_visuals` |

@@ -24,6 +24,24 @@ stops = ["#FF0000", "#0000FF"]
 "##;
 
 #[test]
+fn js_resolved_css_matches_rust_with_and_without_contrast() {
+    let theme = GRADIENT_TOML.replace("#FFFFFF", "#111111");
+    let mut registry = JsRegistry::new();
+    registry.add_toml(&theme).unwrap();
+    let js = registry.load("gradient_test").unwrap();
+    let manifest = palette_core::manifest::PaletteManifest::from_toml(&theme).unwrap();
+    let rust = palette_core::Palette::from_manifest(&manifest).unwrap();
+    assert_eq!(js.to_css(), rust.to_css());
+    assert_eq!(js.resolve().to_css(), rust.resolve().to_css());
+    let adjusted = js.resolve_with_contrast("aa").unwrap();
+    let expected = rust.resolve_with_contrast(palette_core::ContrastLevel::AaNormal);
+    assert_eq!(
+        adjusted.to_css_scoped(".pane", Some("app".into())),
+        expected.to_css_scoped(".pane", Some("app"))
+    );
+}
+
+#[test]
 fn js_palette_gradient_returns_some_for_defined() {
     let mut reg = JsRegistry::new();
     reg.add_toml(GRADIENT_TOML).unwrap();

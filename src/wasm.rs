@@ -9,6 +9,7 @@ use crate::contrast::ContrastLevel;
 use crate::gradient::Gradient;
 use crate::palette::Palette;
 use crate::registry::{Registry, ThemeInfo};
+use crate::resolved::ResolvedPalette;
 
 fn to_js_error(err: impl std::fmt::Display) -> JsValue {
     JsValue::from_str(&err.to_string())
@@ -179,6 +180,12 @@ pub struct JsPalette {
     inner: Palette,
 }
 
+/// A palette with concrete colors, inherited syntax styles and resolved gradients.
+#[wasm_bindgen]
+pub struct JsResolvedPalette {
+    inner: ResolvedPalette,
+}
+
 /// Generate a `#[wasm_bindgen] impl` block with methods returning `Option<String>`
 /// from palette meta fields.
 macro_rules! palette_meta_getters {
@@ -248,18 +255,44 @@ palette_slot_getters!(JsPalette,
     terminal_slots => terminal,
 );
 
+macro_rules! palette_css_exports {
+    ($ty:ident) => {
+        #[wasm_bindgen]
+        impl $ty {
+            /// CSS block with `:root` selector, no prefix.
+            #[wasm_bindgen(js_name = "toCss")]
+            pub fn to_css(&self) -> String {
+                self.inner.to_css()
+            }
+
+            /// CSS block with a custom selector and optional prefix.
+            #[wasm_bindgen(js_name = "toCssScoped")]
+            pub fn to_css_scoped(&self, selector: &str, prefix: Option<String>) -> String {
+                self.inner.to_css_scoped(selector, prefix.as_deref())
+            }
+        }
+    };
+}
+
+palette_css_exports!(JsPalette);
+palette_css_exports!(JsResolvedPalette);
+
 #[wasm_bindgen]
 impl JsPalette {
-    /// CSS block with `:root` selector, no prefix.
-    #[wasm_bindgen(js_name = "toCss")]
-    pub fn to_css(&self) -> String {
-        self.inner.to_css()
+    /// Fill missing colors with palette defaults.
+    pub fn resolve(&self) -> JsResolvedPalette {
+        JsResolvedPalette {
+            inner: self.inner.resolve(),
+        }
     }
 
-    /// CSS block with a custom selector and optional prefix.
-    #[wasm_bindgen(js_name = "toCssScoped")]
-    pub fn to_css_scoped(&self, selector: &str, prefix: Option<String>) -> String {
-        self.inner.to_css_scoped(selector, prefix.as_deref())
+    /// Resolve colors and adjust foregrounds for aa, aa-large, aaa or aaa-large.
+    #[wasm_bindgen(js_name = "resolveWithContrast")]
+    pub fn resolve_with_contrast(&self, level: &str) -> Result<JsResolvedPalette, JsValue> {
+        let level = parse_contrast_level(level)?;
+        Ok(JsResolvedPalette {
+            inner: self.inner.resolve_with_contrast(level),
+        })
     }
 
     /// Serialize the palette as a JSON snapshot.

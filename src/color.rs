@@ -24,8 +24,8 @@ impl InvalidHex {
 
 /// 8-bit RGB color.
 ///
-/// Constructed from a `#RRGGBB` hex string via [`Color::from_hex`] or directly
-/// from field values. Displays as uppercase hex (`#1A1A2E`).
+/// Converts losslessly to and from `[u8; 3]` in red, green, blue order.
+/// Parses `#RRGGBB` via [`Color::from_hex`] and displays uppercase hex (`#1A1A2E`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 #[cfg_attr(feature = "snapshot", derive(serde::Serialize))]
 #[cfg_attr(feature = "snapshot", serde(into = "String"))]
@@ -95,6 +95,18 @@ impl Color {
     pub fn relative_luminance(&self) -> f64 {
         let lin = crate::manipulation::srgb_to_linear;
         0.2126 * lin(self.r) + 0.7152 * lin(self.g) + 0.0722 * lin(self.b)
+    }
+}
+
+impl From<[u8; 3]> for Color {
+    fn from([r, g, b]: [u8; 3]) -> Self {
+        Self { r, g, b }
+    }
+}
+
+impl From<Color> for [u8; 3] {
+    fn from(color: Color) -> Self {
+        [color.r, color.g, color.b]
     }
 }
 

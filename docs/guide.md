@@ -126,11 +126,14 @@ let palette = load_preset("tokyonight").unwrap();
 let css = palette.to_css();
 ```
 
-For custom selectors or prefixed variables:
+Use the partial export for overrides. To match a native renderer, export the same resolved palette. This includes all color slots, nonempty syntax styles and named gradients.
 
 ```rust
 let scoped = palette.to_css_scoped("[data-theme=\"tokyonight\"]", None);
 let prefixed = palette.to_css_scoped(":root", Some("app")); // --app-bg, --app-fg, ...
+let resolved = palette.resolve_with_contrast(palette_core::ContrastLevel::AaNormal);
+let complete = resolved.to_css();
+let pane = resolved.to_css_scoped(".pane", Some("app"));
 ```
 
 See the [CSS variables reference](css-variables.md) for the full variable list.
@@ -286,9 +289,13 @@ import { preset, loadPresetCss } from "palette-core";
 const palette = preset("tokyonight");   // returns palette or undefined
 console.log(palette.name());            // "TokyoNight (Night)"
 console.log(palette.toCss());           // :root { --bg: ...; --fg: ...; }
+const complete = palette.resolve().toCss();
+const pane = palette.resolveWithContrast("aa").toCssScoped(".pane", "app");
 
 const css = loadPresetCss("dracula");   // :root { ... }
 ```
+
+`resolveWithContrast` accepts `"aa"`, `"aa-large"`, `"aaa"` and `"aaa-large"`. An unknown level throws an error.
 
 ## Theme switching with Registry
 
