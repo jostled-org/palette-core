@@ -226,32 +226,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - update repository URL to jostled-org
 
-## [0.6.1](https://github.com/jem-os/palette-core/compare/v0.6.0...v0.6.1) - 2026-02-27
+## [0.6.1](https://github.com/jostled-org/palette-core/compare/v0.6.0...v0.6.1) - 2026-02-27
 
 ### Other
 
 - update repository URL to jem-os org
 
-## [0.6.0](https://github.com/jkoshiel/palette-core/compare/v0.5.1...v0.6.0) - 2026-02-25
+## [0.6.0](https://github.com/jostled-org/palette-core/compare/v0.5.1...v0.6.0) - 2026-02-25
 
 ### Added
 
 - *(palette)* implement Default with neutral dark fallback
 - *(css)* [**breaking**] split to_css into to_css, to_css_scoped, and to_css_custom_properties
 
-## [0.5.1](https://github.com/jkoshiel/palette-core/compare/v0.5.0...v0.5.1) - 2026-02-25
+## [0.5.1](https://github.com/jostled-org/palette-core/compare/v0.5.0...v0.5.1) - 2026-02-25
 
 ### Added
 
 - *(registry)* add infallible preset() for built-in themes
 
-## [0.5.0](https://github.com/jkoshiel/palette-core/compare/v0.4.0...v0.5.0) - 2026-02-24
+## [0.5.0](https://github.com/jostled-org/palette-core/compare/v0.4.0...v0.5.0) - 2026-02-24
 
 ### Other
 
 - [**breaking**] redesign CSS variable names, optional prefix, and iterator APIs
 
-## [0.4.0](https://github.com/jkoshiel/palette-core/compare/v0.3.6...v0.4.0) - 2026-02-24
+## [0.4.0](https://github.com/jostled-org/palette-core/compare/v0.3.6...v0.4.0) - 2026-02-24
 
 ### Added
 
@@ -261,20 +261,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - updated README
 
-## [0.3.6](https://github.com/jkoshiel/palette-core/compare/v0.3.5...v0.3.6) - 2026-02-23
+## [0.3.6](https://github.com/jostled-org/palette-core/compare/v0.3.5...v0.3.6) - 2026-02-23
 
 ### Other
 
 - updated README tag
 
-## [0.3.5](https://github.com/jkoshiel/palette-core/compare/v0.3.4...v0.3.5) - 2026-02-23
+## [0.3.5](https://github.com/jostled-org/palette-core/compare/v0.3.4...v0.3.5) - 2026-02-23
 
 ### Other
 
 - updated README for multi-theme definition
 - updated README to define CSS usage
 
-## [0.3.4](https://github.com/jkoshiel/palette-core/compare/v0.3.3...v0.3.4) - 2026-02-23
+## [0.3.4](https://github.com/jostled-org/palette-core/compare/v0.3.3...v0.3.4) - 2026-02-23
 
 ### Added
 
@@ -284,31 +284,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - updated README
 
-## [0.3.3](https://github.com/jkoshiel/palette-core/compare/v0.3.2...v0.3.3) - 2026-02-23
+## [0.3.3](https://github.com/jostled-org/palette-core/compare/v0.3.2...v0.3.3) - 2026-02-23
 
 ### Added
 
 - WCAG contrast ratio. Closes #7
 
-## [0.3.2](https://github.com/jkoshiel/palette-core/compare/v0.3.1...v0.3.2) - 2026-02-23
+## [0.3.2](https://github.com/jostled-org/palette-core/compare/v0.3.1...v0.3.2) - 2026-02-23
 
 ### Other
 
 - added NOTICE file with upstream attribution
 
-## [0.3.1](https://github.com/jkoshiel/palette-core/compare/v0.3.0...v0.3.1) - 2026-02-23
+## [0.3.1](https://github.com/jostled-org/palette-core/compare/v0.3.0...v0.3.1) - 2026-02-23
 
 ### Added
 
 - Runtime preset loading. Closes #6
 
-## [0.3.0](https://github.com/jkoshiel/palette-core/compare/v0.2.1...v0.3.0) - 2026-02-23
+## [0.3.0](https://github.com/jostled-org/palette-core/compare/v0.2.1...v0.3.0) - 2026-02-23
 
 ### Added
 
 - implement snapshot, platform features and expand egui mappings
 
-## [0.2.1](https://github.com/jkoshiel/palette-core/compare/v0.2.0...v0.2.1) - 2026-02-23
+## [0.2.1](https://github.com/jostled-org/palette-core/compare/v0.2.0...v0.2.1) - 2026-02-23
 
 ### Other
 
