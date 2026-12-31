@@ -1,4 +1,5 @@
 use crate::color::Color;
+use crate::manipulation::nearest_lightness;
 use crate::palette::Palette;
 use crate::resolved::ResolvedPalette;
 
@@ -196,76 +197,40 @@ pub fn validate_palette(palette: &Palette, level: ContrastLevel) -> Box<[Contras
 ///
 /// Only HSL lightness is modified; hue and saturation are preserved.
 pub fn nudge_foreground(fg: Color, bg: Color, level: ContrastLevel) -> Color {
-    nudge_foreground_with_bg_lum(fg, bg.relative_luminance(), level)
+    adjust_foreground(fg, &ContrastTarget::new(bg, level))
 }
 
-/// Like [`nudge_foreground`] but accepts a pre-computed background luminance,
-/// avoiding redundant calls to `relative_luminance()` in hot loops.
-pub(crate) fn nudge_foreground_with_bg_lum(fg: Color, bg_lum: f64, level: ContrastLevel) -> Color {
-    let threshold = level.threshold();
-    let fg_lum = fg.relative_luminance();
-    match contrast_ratio_with_lum(fg_lum, bg_lum) >= threshold {
-        true => return fg,
-        false => {}
+/// Cache the background luminance and threshold for slots on the same surface.
+struct ContrastTarget {
+    background: f64,
+    threshold: f64,
+}
+
+impl ContrastTarget {
+    fn new(background: Color, level: ContrastLevel) -> Self {
+        Self {
+            background: background.relative_luminance(),
+            threshold: level.threshold(),
+        }
     }
 
-    // Try the natural direction first: lighter fg if fg is lighter, darker otherwise.
-    let primary_lighten = fg_lum >= bg_lum;
-    match nudge_direction(fg, bg_lum, threshold, primary_lighten) {
-        Some(result) => result,
-        None => nudge_direction(fg, bg_lum, threshold, !primary_lighten).unwrap_or(fg),
+    fn accepts(&self, luminance: f64) -> bool {
+        contrast_ratio_with_lum(luminance, self.background) >= self.threshold
     }
 }
 
-fn nudge_direction(fg: Color, bg_lum: f64, threshold: f64, lighten: bool) -> Option<Color> {
-    use crate::manipulation::{Hsl, hsl_to_rgb, rgb_to_hsl};
-
-    let base_hsl = rgb_to_hsl(fg);
-
-    // HSL lightness extremes: full white (1.0) or full black (0.0).
-    let extreme_l = match lighten {
-        true => 1.0,
-        false => 0.0,
-    };
-    let extreme = hsl_to_rgb(Hsl {
-        h: base_hsl.h,
-        s: base_hsl.s,
-        l: extreme_l,
-    });
-    match contrast_ratio_with_lum(extreme.relative_luminance(), bg_lum) >= threshold {
-        true => {}
-        false => return None,
+fn adjust_foreground(fg: Color, target: &ContrastTarget) -> Color {
+    let luminance = fg.relative_luminance();
+    if target.accepts(luminance) {
+        return fg;
     }
 
-    let mut lo: f64 = 0.0;
-    let mut hi: f64 = 1.0;
-    let mut best = extreme;
-
-    // Binary search for the minimal lightness shift that meets the threshold.
-    // HSL h/s and bg luminance are invariant across iterations.
-    for _ in 0..20 {
-        if hi - lo < 1e-4 {
-            break;
-        }
-        let mid = (lo + hi) / 2.0;
-        let shifted_l = match lighten {
-            true => (base_hsl.l + mid).clamp(0.0, 1.0),
-            false => (base_hsl.l - mid).clamp(0.0, 1.0),
-        };
-        let candidate = hsl_to_rgb(Hsl {
-            h: base_hsl.h,
-            s: base_hsl.s,
-            l: shifted_l,
-        });
-        match contrast_ratio_with_lum(candidate.relative_luminance(), bg_lum) >= threshold {
-            true => {
-                best = candidate;
-                hi = mid;
-            }
-            false => lo = mid,
-        }
-    }
-    Some(best)
+    // Keep the original polarity when possible.
+    let lighten = luminance >= target.background;
+    let accepts = |candidate: Color| target.accepts(candidate.relative_luminance());
+    nearest_lightness(fg, lighten, accepts)
+        .or_else(|| nearest_lightness(fg, !lighten, accepts))
+        .unwrap_or(fg)
 }
 
 /// Adjust all semantically paired foreground slots on a resolved palette so
@@ -284,12 +249,12 @@ pub fn adjust_contrast(resolved: &mut ResolvedPalette, level: ContrastLevel) {
 
     for_each_static_pair!(adjust_static_pair!(resolved, level));
 
-    // Semantic and syntax over background — cache bg luminance once.
-    let bg_lum = resolved.base.background.relative_luminance();
-    for (_, slot) in resolved.semantic.all_slots_mut() {
-        *slot = nudge_foreground_with_bg_lum(*slot, bg_lum, level);
-    }
-    for (_, slot) in resolved.syntax.all_slots_mut() {
-        *slot = nudge_foreground_with_bg_lum(*slot, bg_lum, level);
+    let target = ContrastTarget::new(resolved.base.background, level);
+    for (_, slot) in resolved
+        .semantic
+        .all_slots_mut()
+        .chain(resolved.syntax.all_slots_mut())
+    {
+        *slot = adjust_foreground(*slot, &target);
     }
 }

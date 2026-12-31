@@ -69,6 +69,10 @@ incremental = true
 tempfile = "3"
 
 [[example]]
+name = "charcoal"
+required-features = ["platform"]
+
+[[example]]
 name = "femtovg"
 required-features = ["femtovg"]
 

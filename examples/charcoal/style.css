@@ -1,0 +1,46 @@
+* { box-sizing: border-box }
+body { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: 100vh;
+       font: 1rem/1.6 system-ui, sans-serif }
+h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+section { padding: 0 3vw 4rem; background: var(--bg); color: var(--fg) }
+section:has(:checked) { background: var(--terminal-bg); color: var(--terminal-fg) }
+::selection { color: var(--text-sel); background: var(--ui-sel) }
+header, .metrics { display: flex; align-items: center; justify-content: space-between;
+                   gap: .75rem; flex-wrap: wrap; font: .875rem/1.5 ui-monospace, monospace }
+header { padding: 2rem 0; border-bottom: 1px solid var(--border); text-transform: uppercase;
+         font-size: .75rem; letter-spacing: .1em; color: var(--fg-dark) }
+header span:first-child { display: flex; align-items: center; gap: .75rem; color: var(--text-title); font-weight: bold }
+i { width: 1.5rem; height: 1.5rem; background: linear-gradient(135deg, currentColor 46%, transparent 46% 54%, currentColor 54%) }
+h2 { margin: .65em 0 .42em -.045em; font: 900 5.8vw/.96 system-ui, sans-serif;
+     letter-spacing: -.055em; color: var(--text-title) }
+.scale { height: 5rem; background: linear-gradient(to right, var(--ui-sidebar) 10%, var(--bg-dark) 10% 20%,
+         var(--bg-hi) 20% 30%, var(--border) 30% 40%, var(--border-hi) 40% 50%, var(--text-comment) 50% 60%,
+         var(--fg-dark) 60% 70%, var(--syn-string) 70% 80%, var(--fg) 80% 90%, var(--text-title) 90%) }
+.metrics { margin: 1rem 0 2.25rem; color: var(--fg-dark) }
+label { display: flex; gap: .6rem; align-items: center; min-height: 2rem; cursor: pointer }
+input { margin: 0; width: 1.1rem; height: 1.1rem; accent-color: var(--text-title);
+        box-shadow: 0 0 0 1px var(--border-hi); cursor: pointer }
+.metrics:has(:checked) .base, .metrics:not(:has(:checked)) .terminal { display: none }
+pre { background: var(--ui-float); margin: 0; padding: 1rem; border: 1px solid var(--border);
+      white-space: pre-wrap; overflow-wrap: anywhere; font: .875rem/1.9 "SFMono-Regular", "Source Code Pro", monospace }
+code { font: inherit }
+em { color: var(--syn-comment); font-style: var(--syn-comment-style) }
+b { color: var(--syn-keyword); font-weight: var(--syn-keyword-style) }
+code span { color: var(--syn-string) }
+ul { display: flex; flex-wrap: wrap; gap: .75rem 1rem; margin: 1.5rem 0 2.5rem;
+     padding: 0; list-style: none; font-size: .9rem; font-weight: 600 }
+li:first-child { color: var(--success) }
+li:nth-child(2) { color: var(--warning) }
+li:nth-child(3) { color: var(--error) }
+li:last-child { color: var(--info) }
+summary { width: fit-content; padding: 1rem 1.4rem; cursor: pointer; background-color: var(--text-title);
+          background-image: var(--gradient-button); color: var(--text-sel);
+          text-transform: uppercase; font: 750 .75rem/1.4 system-ui, sans-serif; letter-spacing: .12em }
+summary:hover { text-decoration: underline }
+:focus-visible { outline: 3px solid var(--border-hi); outline-offset: 4px }
+details pre { margin-top: 1.5rem }
+@media (max-width: 80rem) {
+  body { grid-template-columns: minmax(0, 1fr) }
+  section { padding-inline: 6vw }
+  h2 { font-size: min(18vw, 7rem) }
+}

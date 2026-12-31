@@ -9,7 +9,7 @@ use std::sync::{Arc, LazyLock};
 
 use crate::color::Color;
 use crate::contrast::{ContrastLevel, adjust_contrast};
-use crate::gradient::{Gradient, GradientColor, GradientDef, GradientStop};
+use crate::gradient::Gradient;
 use crate::palette::Palette;
 use crate::style::ResolvedSyntaxStyles;
 
@@ -178,7 +178,15 @@ impl Palette {
             syntax_style,
             gradients: Box::new([]),
         };
-        resolved.gradients = resolve_gradients(&self.gradients, &resolved);
+        // Preserve manifest order for binary search by gradient name.
+        resolved.gradients = self
+            .gradients
+            .iter()
+            .map(|(name, def)| {
+                let gradient = def.resolve(|section, field| resolved.lookup_token(section, field));
+                (Arc::clone(name), gradient)
+            })
+            .collect();
         resolved
     }
 }
@@ -209,40 +217,4 @@ impl ResolvedPalette {
             _ => Color::default(),
         }
     }
-}
-
-/// Resolve all gradient definitions into concrete gradients.
-///
-/// Input is already sorted by name (from `parse_gradients`), so the output
-/// preserves that order for binary-search lookup.
-fn resolve_gradients(
-    defs: &[(Arc<str>, GradientDef)],
-    resolved: &ResolvedPalette,
-) -> Box<[(Arc<str>, Gradient)]> {
-    defs.iter()
-        .map(|(name, def)| {
-            let stops: Vec<GradientStop> = def
-                .stops()
-                .iter()
-                .map(|(gc, position)| {
-                    let color = match gc {
-                        GradientColor::Literal(c) => *c,
-                        GradientColor::Token { section, field } => {
-                            resolved.lookup_token(section, field)
-                        }
-                    };
-                    GradientStop {
-                        color,
-                        position: *position,
-                    }
-                })
-                .collect();
-            // Validated at parse time to have ≥ 2 sorted stops.
-            (
-                Arc::clone(name),
-                Gradient::new_unchecked(stops, def.space()),
-            )
-        })
-        .collect::<Vec<_>>()
-        .into_boxed_slice()
 }

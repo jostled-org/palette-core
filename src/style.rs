@@ -1,9 +1,9 @@
 //! Text style modifiers for syntax tokens.
 //!
-//! [`SyntaxStyles`](crate::style::SyntaxStyles) mirrors the field names of
+//! [`SyntaxStyles`] mirrors the field names of
 //! [`SyntaxColors`](crate::palette::SyntaxColors), each slot an
 //! `Option<StyleModifiers>`. Resolution through
-//! [`ResolvedSyntaxStyles`](crate::style::ResolvedSyntaxStyles) applies the
+//! [`ResolvedSyntaxStyles`] applies the
 //! same parent→child fallback chain as colors, defaulting to no modifiers.
 
 use std::sync::Arc;

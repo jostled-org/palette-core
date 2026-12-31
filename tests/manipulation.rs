@@ -159,6 +159,15 @@ fn rotate_negative_equals_positive() {
 // --- blend ---
 
 #[test]
+fn blend_method_matches_free_function() {
+    let fg = color("#EFC284");
+    let bg = color("#131313");
+    for alpha in [0.0, 0.37, 1.0, f64::NAN] {
+        assert_eq!(fg.blend(bg, alpha), blend(fg, bg, alpha));
+    }
+}
+
+#[test]
 fn blend_alpha_zero_returns_bg() {
     let fg = color("#FF0000");
     let bg = color("#0000FF");

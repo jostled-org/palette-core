@@ -76,7 +76,9 @@ let resolved = palette.resolve_with_contrast(ContrastLevel::AaNormal);
 
 The [guide](docs/guide.md) covers rendering targets, theme switching, custom presets, color manipulation, gradients, platform overrides, and WASM bindings.
 
-31 presets ship built-in — Catppuccin, TokyoNight, Dracula, Nord, Gruvbox, and [more](docs/guide.md#bundled-presets). Golden Hour is an original warm-toned family (light, dusk, twilight) exclusive to palette-core. Themes can define [gradients](docs/guide.md#gradients) with OKLab/OKLCH interpolation and CSS `linear-gradient()` export. Optional [feature flags](docs/guide.md#feature-flags) enable `terminal`, `egui`, `femtovg`, `syntect`, `snapshot`, `platform`, and `wasm` targets.
+Choose from [34 built-in presets](docs/guide.md#bundled-presets), including Catppuccin, TokyoNight, Dracula, Nord, and Gruvbox. The [Charcoal family](docs/guide.md#charcoal-family) pairs monochrome interfaces with high-contrast buttons in Ink, Charcoal, and Paper. Golden Hour offers three warm tones from afternoon to twilight.
+
+Themes can define [gradients](docs/guide.md#gradients) with OKLab/OKLCH interpolation and CSS `linear-gradient()` export. Optional [feature flags](docs/guide.md#feature-flags) enable `terminal`, `egui`, `femtovg`, `syntect`, `snapshot`, `platform`, and `wasm` targets.
 
 ## Demos
 

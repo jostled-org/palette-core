@@ -1,0 +1,25 @@
+<section id="{id}" style="--terminal-bg: {bg}; --terminal-fg: {fg}; color-scheme: {mode}">
+  <header>
+    <span><i aria-hidden="true"></i>Palette Core</span>
+    <span>{mode} / {id}</span>
+  </header>
+  <h2>{title}</h2>
+  <div class="scale" aria-hidden="true"></div>
+  <div class="metrics">
+    <label><input type="checkbox" aria-label="Terminal background for {title}"> Terminal</label>
+    <output aria-label="Background and body text contrast">
+      <span class="terminal">{bg} &nbsp; / &nbsp; {ratio:.2}:1</span>
+      <span class="base">{base_bg} &nbsp; / &nbsp; {base_ratio:.2}:1</span>
+    </output>
+  </div>
+  <pre><code><em>// Export the {mode} palette</em>
+<b>let</b> p = load_preset(<span>"{id}"</span>)?;
+<b>let</b> css = p.to_css();</code></pre>
+  <ul>
+    <li>✓ Success</li><li>△ Warning</li><li>× Error</li><li>ℹ Info</li>
+  </ul>
+  <details>
+    <summary aria-label="CSS variables for {title}">CSS variables</summary>
+    <pre><code>{css}</code></pre>
+  </details>
+</section>

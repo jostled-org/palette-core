@@ -599,10 +599,10 @@ space = "oklch"
 ```rust
 use palette_core::load_preset;
 
-let palette = load_preset("golden_hour").unwrap();
+let palette = load_preset("charcoal_ink").unwrap();
 let resolved = palette.resolve();
 
-if let Some(gradient) = resolved.gradient("brand") {
+if let Some(gradient) = resolved.gradient("button") {
     let mid = gradient.at(0.5);          // interpolate at position
     let ramp = gradient.sample(8);       // 8 evenly spaced colors
     let css = gradient.to_css();         // linear-gradient(in oklab, ...)
@@ -629,8 +629,8 @@ assert!(gradient.to_css().starts_with("linear-gradient(in oklch,"));
 ### WASM
 
 ```js
-const palette = preset("golden_hour");
-const gradient = palette.gradient("brand");
+const palette = preset("charcoal_ink");
+const gradient = palette.gradient("button");
 if (gradient) {
     gradient.at(0.5);      // "#RRGGBB"
     gradient.sample(8);    // ["#...", "#...", ...]
@@ -688,6 +688,7 @@ Core functionality — parsing, merge, CSS export, WCAG contrast, color manipula
 |--------|--------|
 | Ayu | `ayu_dark`, `ayu_light`, `ayu_mirage` |
 | Catppuccin | `catppuccin`, `catppuccin_frappe`, `catppuccin_latte`, `catppuccin_macchiato` |
+| [Charcoal](#charcoal-family) | `charcoal_ink`, `charcoal`, `charcoal_paper` |
 | Dracula | `dracula` |
 | Golden Hour | `golden_hour`, `golden_hour_dusk`, `golden_hour_twilight` |
 | Everforest | `everforest_dark`, `everforest_light` |
@@ -702,3 +703,27 @@ Core functionality — parsing, merge, CSS export, WCAG contrast, color manipula
 | TokyoNight | `tokyonight`, `tokyonight_storm`, `tokyonight_day`, `tokyonight_moon` |
 
 All presets are embedded at compile time via `include_str!`. Use `preset_ids()` to list them programmatically.
+
+### Charcoal family
+
+| Preset | Canvas | Body text | Contrast | Terminal background |
+|--------|--------|-----------|----------|---------------------|
+| `charcoal_ink` | `#131313` | `#E2E2E2` | 14.34:1 | `#0E0E0E` |
+| `charcoal` | `#1B1B1B` | `#E2E2E2` | 13.30:1 | `#131313` |
+| `charcoal_paper` | `#FAFAFA` | `#1A1A1A` | 16.67:1 | `#F5F5F5` |
+
+Ink uses the deepest canvas. Its sidebar recedes to near-black and its floating panels rise to Charcoal's canvas tone. Ink inherits from Charcoal. Paper is a light base with dark controls. All three use weight, italics, and shades of gray for syntax. Color highlights status, diagnostics, diffs, and terminal output.
+
+Run the [comparison example](../examples/charcoal.rs) from the repository root and open `charcoal.html` in a browser. Toggle **Terminal** to see the optional platform background and the updated contrast ratio. Expand **CSS variables** to inspect each preset's scoped export.
+
+```sh
+cargo run --example charcoal --features platform > charcoal.html
+```
+
+The [family tests](../tests/charcoal.rs) check [WCAG 2.2 AA text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) of at least 4.5:1 for the tested pairs, including all 16 ANSI foregrounds on the terminal background and 33 samples along each button gradient. They also check [non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) of at least 3:1 for control outlines against the main surfaces.
+
+- Pair `--gradient-button` and `--ui-sel` with `--text-sel`. Use `--ed-search-fg` on `--ui-search`.
+- Reserve `--border` for decorative dividers. Use `--border-hi` for required control edges and an offset focus outline. The `--ui-focus` fill alone is too subtle to mark keyboard focus.
+- Underline links and include labels or symbols for statuses and diffs. [Color alone](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) can hide meaning.
+
+Check contrast again after changing pairings, opacity, or backgrounds. WCAG conformance depends on the rendered interface, including keyboard operation and visible focus.

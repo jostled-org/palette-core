@@ -229,10 +229,8 @@ fn build_scope_items(palette: &ResolvedPalette, styles: &ResolvedSyntaxStyles) -
             font_style: Some(font_style),
         };
 
-        for scope_str in scope_strs {
-            if let Some(scope) = parse_scope(scope_str) {
-                items.push(ThemeItem { scope, style });
-            }
+        for scope in scope_strs.iter().copied().filter_map(parse_scope) {
+            items.push(ThemeItem { scope, style });
         }
     }
 

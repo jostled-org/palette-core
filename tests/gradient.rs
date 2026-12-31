@@ -16,6 +16,36 @@ fn stop(hex: &str, position: f64) -> GradientStop {
     }
 }
 
+#[test]
+fn mixed_gradient_uses_fallback_tokens_and_preserves_stop_positions() {
+    let manifest = PaletteManifest::from_toml(
+        r##"
+[base]
+[gradient.mixed]
+space = "oklch"
+stops = [
+    { color = "#FFFFFF", at = 0.0 },
+    { color = "base.background", at = 0.25 },
+    { color = "#000000", at = 1.0 },
+]
+"##,
+    )
+    .unwrap();
+    let palette = Palette::from_manifest(&manifest).unwrap();
+    let fallback = palette_core::load_preset("charcoal_ink").unwrap();
+    let resolved = palette.resolve_with(&fallback);
+    let gradient = resolved.gradient("mixed").unwrap();
+    assert_eq!(gradient.space(), ColorSpace::OkLch);
+    assert_eq!(
+        gradient.stops(),
+        &[
+            stop("#FFFFFF", 0.0),
+            stop("#131313", 0.25),
+            stop("#000000", 1.0)
+        ]
+    );
+}
+
 // 2.T1: two_stop_gradient_endpoints
 #[test]
 fn two_stop_gradient_endpoints() {

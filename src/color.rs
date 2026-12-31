@@ -115,3 +115,31 @@ impl From<Color> for String {
         String::from(color.to_hex())
     }
 }
+
+impl Color {
+    /// Alpha-composite `self` over `bg`. See [`blend`].
+    pub fn blend(self, bg: Color, alpha: f64) -> Color {
+        blend(self, bg, alpha)
+    }
+}
+
+/// Alpha-composite `fg` over `bg` in RGB space.
+///
+/// `alpha` is clamped to `[0, 1]`. Non-finite alpha returns `bg`.
+pub fn blend(fg: Color, bg: Color, alpha: f64) -> Color {
+    match alpha.is_finite() {
+        true => {
+            let a = alpha.clamp(0.0, 1.0);
+            let mix = |f: u8, b: u8| -> u8 {
+                let v = f64::from(b) * (1.0 - a) + f64::from(f) * a;
+                v.round().clamp(0.0, 255.0) as u8
+            };
+            Color {
+                r: mix(fg.r, bg.r),
+                g: mix(fg.g, bg.g),
+                b: mix(fg.b, bg.b),
+            }
+        }
+        false => bg,
+    }
+}

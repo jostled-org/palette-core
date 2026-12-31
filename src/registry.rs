@@ -60,6 +60,9 @@ presets! {
     "catppuccin_frappe"     => "../presets/catppuccin_frappe.toml",     "Catppuccin Frappe",     "frappe",
     "catppuccin_latte"      => "../presets/catppuccin_latte.toml",      "Catppuccin Latte",      "latte",
     "catppuccin_macchiato"  => "../presets/catppuccin_macchiato.toml",  "Catppuccin Macchiato",  "macchiato",
+    "charcoal"              => "../presets/charcoal.toml",              "Charcoal",              "dark",
+    "charcoal_ink"          => "../presets/charcoal_ink.toml",          "Charcoal Ink",          "dark",
+    "charcoal_paper"        => "../presets/charcoal_paper.toml",        "Charcoal Paper",        "light",
     "dracula"               => "../presets/dracula.toml",               "Dracula",               "dark",
     "everforest_dark"       => "../presets/everforest_dark.toml",       "Everforest Dark",       "dark",
     "everforest_light"      => "../presets/everforest_light.toml",      "Everforest Light",      "light",
@@ -90,21 +93,13 @@ presets! {
 // Shared inheritance resolution
 // ---------------------------------------------------------------------------
 
-/// Resolve a TOML theme string into a [`Palette`], applying single-level
-/// inheritance if the manifest declares `inherits`.
-///
-/// Only one level of inheritance is supported: a variant may inherit from
-/// a base, but the base itself must be self-contained.
-fn resolve_with_inheritance<F>(toml_str: &str, resolve_parent: F) -> Result<Palette, PaletteError>
-where
-    F: FnOnce(&str) -> Result<PaletteManifest, PaletteError>,
-{
-    let manifest = PaletteManifest::from_toml(toml_str)?;
-    resolve_manifest_impl(&manifest, resolve_parent)
+fn builtin_manifest(id: &str) -> Result<PaletteManifest, PaletteError> {
+    let toml = preset_toml(id).ok_or_else(|| PaletteError::UnknownPreset(Arc::from(id)))?;
+    PaletteManifest::from_toml(toml)
 }
 
 /// Shared body: check inheritance, merge if needed, build palette.
-fn resolve_manifest_impl<F>(
+fn resolve_with_inheritance<F>(
     manifest: &PaletteManifest,
     resolve_parent: F,
 ) -> Result<Palette, PaletteError>
@@ -142,8 +137,8 @@ fn read_theme_file(path: &Path) -> Result<String, PaletteError> {
 /// Only one level of inheritance is supported: a variant may inherit from
 /// a base, but the base itself must be self-contained.
 pub fn load_preset_file(path: &Path) -> Result<Palette, PaletteError> {
-    let toml = read_theme_file(path)?;
-    resolve_with_inheritance(&toml, |parent_id| resolve_parent(path, parent_id))
+    let manifest = PaletteManifest::from_toml(&read_theme_file(path)?)?;
+    resolve_with_inheritance(&manifest, |parent_id| resolve_parent(path, parent_id))
 }
 
 fn resolve_parent(child_path: &Path, parent_id: &str) -> Result<PaletteManifest, PaletteError> {
@@ -152,13 +147,9 @@ fn resolve_parent(child_path: &Path, parent_id: &str) -> Result<PaletteManifest,
         .map(|dir| dir.join(format!("{parent_id}.toml")))
         .filter(|p| p.is_file());
 
-    match (sibling, preset_toml(parent_id)) {
-        (Some(path), _) => {
-            let toml = read_theme_file(&path)?;
-            PaletteManifest::from_toml(&toml)
-        }
-        (None, Some(embedded)) => PaletteManifest::from_toml(embedded),
-        (None, None) => Err(PaletteError::UnknownPreset(Arc::from(parent_id))),
+    match sibling {
+        Some(path) => PaletteManifest::from_toml(&read_theme_file(&path)?),
+        None => builtin_manifest(parent_id),
     }
 }
 
@@ -166,12 +157,7 @@ fn resolve_parent(child_path: &Path, parent_id: &str) -> Result<PaletteManifest,
 ///
 /// Returns [`PaletteError::UnknownPreset`] if the ID is not recognized.
 pub fn load_preset(id: &str) -> Result<Palette, PaletteError> {
-    let toml = preset_toml(id).ok_or_else(|| PaletteError::UnknownPreset(Arc::from(id)))?;
-    resolve_with_inheritance(toml, |parent_id| {
-        let parent_toml = preset_toml(parent_id)
-            .ok_or_else(|| PaletteError::UnknownPreset(Arc::from(parent_id)))?;
-        PaletteManifest::from_toml(parent_toml)
-    })
+    resolve_with_inheritance(&builtin_manifest(id)?, builtin_manifest)
 }
 
 // ---------------------------------------------------------------------------
@@ -251,16 +237,12 @@ impl Registry {
             return Ok(cached.clone());
         }
         let entry = self.find_entry(id)?;
-        let palette = match &entry.source {
-            Source::Builtin => {
-                let toml_str =
-                    preset_toml(id).ok_or_else(|| PaletteError::UnknownPreset(Arc::from(id)))?;
-                resolve_with_inheritance(toml_str, |parent_id| self.resolve_manifest(parent_id))?
-            }
-            Source::Custom(manifest) => {
-                resolve_manifest_impl(manifest, |parent_id| self.resolve_manifest(parent_id))?
-            }
+        let manifest = match &entry.source {
+            Source::Builtin => &builtin_manifest(id)?,
+            Source::Custom(manifest) => manifest.as_ref(),
         };
+        let palette =
+            resolve_with_inheritance(manifest, |parent_id| self.resolve_manifest(parent_id))?;
         self.cache
             .borrow_mut()
             .insert(Arc::from(id), palette.clone());
@@ -336,11 +318,7 @@ impl Registry {
     fn resolve_manifest(&self, id: &str) -> Result<PaletteManifest, PaletteError> {
         let entry = self.find_entry(id)?;
         match &entry.source {
-            Source::Builtin => {
-                let toml_str =
-                    preset_toml(id).ok_or_else(|| PaletteError::UnknownPreset(Arc::from(id)))?;
-                PaletteManifest::from_toml(toml_str)
-            }
+            Source::Builtin => builtin_manifest(id),
             Source::Custom(manifest) => Ok(PaletteManifest::clone(manifest)),
         }
     }
@@ -390,11 +368,9 @@ where
 
 /// Compute `is_light` for a built-in preset from its embedded TOML.
 fn is_light_from_preset(id: &str) -> bool {
-    preset_toml(id)
-        .and_then(|toml| {
-            let manifest = PaletteManifest::from_toml(toml).ok()?;
-            is_light_from_section(&manifest.base).ok()
-        })
+    builtin_manifest(id)
+        .ok()
+        .and_then(|manifest| is_light_from_section(&manifest.base).ok())
         .unwrap_or(false)
 }
 

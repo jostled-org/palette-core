@@ -386,16 +386,18 @@ fn nudge_preserves_hue() {
 
 #[test]
 fn nudge_unadjustable_returns_original() {
-    // Two identical colors — nudging lightness alone can't help if both
-    // are mid-gray, but actually lightening or darkening should work.
-    // Truly unadjustable: same color. The function should still return
-    // a valid result (either fixed or original).
+    // Neither black nor white reaches 7:1 against this gray.
     let fg = color("#808080");
     let bg = color("#808080");
-    let result = nudge_foreground(fg, bg, ContrastLevel::AaaNormal);
-    // Mid-gray can reach AAA against itself by going to white or black.
-    // Just verify the function doesn't panic and returns a valid color.
-    let _ = result;
+    assert_eq!(nudge_foreground(fg, bg, ContrastLevel::AaaNormal), fg);
+}
+
+#[test]
+fn nudge_reverses_direction_when_white_cannot_reach_aa() {
+    let bg = color("#808080");
+    let result = nudge_foreground(color("#818181"), bg, ContrastLevel::AaNormal);
+    assert!(result.relative_luminance() < bg.relative_luminance());
+    assert!(result.meets_level(&bg, ContrastLevel::AaNormal));
 }
 
 // --- resolve_with_contrast ---

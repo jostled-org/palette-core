@@ -35,9 +35,7 @@ use std::sync::Arc;
 
 use crate::color::Color;
 use crate::error::PaletteError;
-use crate::manipulation::{
-    lerp_oklab, lerp_oklch, oklab_to_srgb, oklch_to_oklab, srgb_to_oklab, srgb_to_oklch,
-};
+use crate::manipulation::{interpolate_oklab, interpolate_oklch};
 
 /// Interpolation color space for gradient stops.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -88,6 +86,25 @@ impl GradientDef {
         Self { stops, space }
     }
 
+    /// Resolve token colors without changing the validated stop positions.
+    pub(crate) fn resolve(&self, lookup: impl Fn(&str, &str) -> Color) -> Gradient {
+        let stops = self
+            .stops
+            .iter()
+            .map(|(source, position)| GradientStop {
+                color: match source {
+                    GradientColor::Literal(color) => *color,
+                    GradientColor::Token { section, field } => lookup(section, field),
+                },
+                position: *position,
+            })
+            .collect();
+        Gradient {
+            stops,
+            space: self.space,
+        }
+    }
+
     /// The typed stops in this gradient definition.
     pub fn stops(&self) -> &[(GradientColor, f64)] {
         &self.stops
@@ -118,17 +135,6 @@ pub struct Gradient {
 }
 
 impl Gradient {
-    /// Construct a gradient from pre-validated stops (skips validation).
-    ///
-    /// Callers must guarantee ≥ 2 stops with monotonically increasing positions.
-    /// Used when stops were already validated at parse time.
-    pub(crate) fn new_unchecked(stops: impl Into<Box<[GradientStop]>>, space: ColorSpace) -> Self {
-        Self {
-            stops: stops.into(),
-            space,
-        }
-    }
-
     /// Construct a gradient from concrete color stops.
     ///
     /// Returns `Err` if fewer than 2 stops or positions are not monotonically
@@ -264,7 +270,7 @@ fn interpolate_at(stops: &[GradientStop], space: ColorSpace, t: f64) -> Color {
         _ => {}
     }
 
-    // Find the segment containing t via binary search on positions
+    // Find the first segment ending at or after t.
     let idx = match stops[1..].iter().position(|s| s.position >= t) {
         Some(i) => i,
         None => return last.color,
@@ -281,20 +287,8 @@ fn interpolate_at(stops: &[GradientStop], space: ColorSpace, t: f64) -> Color {
     }
 
     let local_t = (t - a.position) / span;
-    interpolate_colors(a.color, b.color, space, local_t)
-}
-
-fn interpolate_colors(a: Color, b: Color, space: ColorSpace, t: f64) -> Color {
     match space {
-        ColorSpace::OkLab => {
-            let lab_a = srgb_to_oklab(a);
-            let lab_b = srgb_to_oklab(b);
-            oklab_to_srgb(lerp_oklab(lab_a, lab_b, t))
-        }
-        ColorSpace::OkLch => {
-            let lch_a = srgb_to_oklch(a);
-            let lch_b = srgb_to_oklch(b);
-            oklab_to_srgb(oklch_to_oklab(lerp_oklch(lch_a, lch_b, t)))
-        }
+        ColorSpace::OkLab => interpolate_oklab(a.color, b.color, local_t),
+        ColorSpace::OkLch => interpolate_oklch(a.color, b.color, local_t),
     }
 }

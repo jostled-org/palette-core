@@ -1,4 +1,5 @@
 use crate::color::Color;
+pub use crate::color::blend;
 
 /// OKLab perceptual color space (Björn Ottosson).
 ///
@@ -125,6 +126,15 @@ pub fn srgb_to_oklch(color: Color) -> OkLch {
 
 // --- Interpolation helpers ---
 
+pub(crate) fn interpolate_oklab(a: Color, b: Color, t: f64) -> Color {
+    oklab_to_srgb(lerp_oklab(srgb_to_oklab(a), srgb_to_oklab(b), t))
+}
+
+pub(crate) fn interpolate_oklch(a: Color, b: Color, t: f64) -> Color {
+    let lch = lerp_oklch(srgb_to_oklch(a), srgb_to_oklch(b), t);
+    oklab_to_srgb(oklch_to_oklab(lch))
+}
+
 /// Linearly interpolate between two [`OkLab`] values.
 pub fn lerp_oklab(a: OkLab, b: OkLab, t: f64) -> OkLab {
     OkLab {
@@ -152,13 +162,13 @@ fn shortest_arc_lerp(h0: f64, h1: f64, t: f64) -> f64 {
     (h0 + diff * t).rem_euclid(360.0)
 }
 
-pub(crate) struct Hsl {
-    pub(crate) h: f64, // [0, 360)
-    pub(crate) s: f64, // [0, 1]
-    pub(crate) l: f64, // [0, 1]
+struct Hsl {
+    h: f64, // [0, 360)
+    s: f64, // [0, 1]
+    l: f64, // [0, 1]
 }
 
-pub(crate) fn rgb_to_hsl(color: Color) -> Hsl {
+fn rgb_to_hsl(color: Color) -> Hsl {
     let r = f64::from(color.r) / 255.0;
     let g = f64::from(color.g) / 255.0;
     let b = f64::from(color.b) / 255.0;
@@ -208,7 +218,7 @@ fn clamp_channel(v: f64) -> u8 {
     (v * 255.0).round().clamp(0.0, 255.0) as u8
 }
 
-pub(crate) fn hsl_to_rgb(hsl: Hsl) -> Color {
+fn hsl_to_rgb(hsl: Hsl) -> Color {
     match hsl.s == 0.0 {
         true => {
             let v = clamp_channel(hsl.l);
@@ -272,30 +282,41 @@ impl Color {
     }
 }
 
-impl Color {
-    /// Alpha-composite `self` over `bg`. See [`blend`].
-    pub fn blend(self, bg: Color, alpha: f64) -> Color {
-        blend(self, bg, alpha)
+/// Find the smallest shift toward white or black that satisfies a monotone
+/// predicate. Hue and saturation stay fixed throughout the search.
+pub(crate) fn nearest_lightness(
+    color: Color,
+    lighten: bool,
+    accepts: impl Fn(Color) -> bool,
+) -> Option<Color> {
+    let base = rgb_to_hsl(color);
+    let direction = match lighten {
+        true => 1.0,
+        false => -1.0,
+    };
+    let shifted = |distance: f64| {
+        hsl_to_rgb(Hsl {
+            l: (base.l + direction * distance).clamp(0.0, 1.0),
+            ..base
+        })
+    };
+    let mut best = shifted(1.0);
+    if !accepts(best) {
+        return None;
     }
-}
 
-/// Alpha-composite `fg` over `bg` in RGB space.
-///
-/// `alpha` is clamped to `[0, 1]`. Non-finite alpha returns `bg`.
-pub fn blend(fg: Color, bg: Color, alpha: f64) -> Color {
-    match alpha.is_finite() {
-        true => {
-            let a = alpha.clamp(0.0, 1.0);
-            let mix = |f: u8, b: u8| -> u8 {
-                let v = f64::from(b) * (1.0 - a) + f64::from(f) * a;
-                v.round().clamp(0.0, 255.0) as u8
-            };
-            Color {
-                r: mix(fg.r, bg.r),
-                g: mix(fg.g, bg.g),
-                b: mix(fg.b, bg.b),
+    let mut lo = 0.0;
+    let mut hi = 1.0;
+    while hi - lo >= 1e-4 {
+        let mid = (lo + hi) / 2.0;
+        let candidate = shifted(mid);
+        match accepts(candidate) {
+            true => {
+                best = candidate;
+                hi = mid;
             }
+            false => lo = mid,
         }
-        false => bg,
     }
+    Some(best)
 }

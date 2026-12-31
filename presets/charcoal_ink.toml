@@ -1,0 +1,47 @@
+[meta]
+name = "Charcoal Ink"
+preset_id = "charcoal_ink"
+schema_version = "1"
+style = "dark"
+kind = "preset-variant"
+inherits = "charcoal"
+
+[base]
+background = "#131313"
+background_dark = "#0E0E0E"
+background_highlight = "#1F1F1F"
+foreground_dark = "#C6C6C6"
+border = "#2A2A2A"
+
+[diff]
+added_bg = "#12251A"
+modified_bg = "#2A2117"
+removed_bg = "#301C1B"
+text_bg = "#2A2A2A"
+
+[surface]
+menu = "#1B1B1B"
+statusline = "#0E0E0E"
+float = "#1B1B1B"
+popup = "#1F1F1F"
+highlight = "#1F1F1F"
+focus = "#2A2A2A"
+
+[typography]
+comment = "#919191"
+gutter = "#0E0E0E"
+
+[syntax]
+comments = "#919191"
+comments_doc = "#A3A3A3"
+
+[editor]
+cursor_text = "#0E0E0E"
+inlay_hint_bg = "#1F1F1F"
+search_fg = "#0E0E0E"
+
+[platform.terminal]
+background = "#0E0E0E"
+
+[platform.web]
+background = "#131313"

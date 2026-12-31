@@ -290,11 +290,11 @@ fn all_fields_have_explicit_css_names() {
 
     let mut missing = Vec::new();
     for (section, fields) in groups {
-        for field in fields {
-            match css_name(section, field) {
-                None => missing.push(format!("{section}.{field}")),
-                Some(_) => {}
-            }
+        for field in fields
+            .iter()
+            .filter(|field| css_name(section, field).is_none())
+        {
+            missing.push(format!("{section}.{field}"));
         }
     }
 
